@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Personality Prediction</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 40px; background: #f7f7f7; }
+    h1 { color: #333; }
+    .container { max-width: 500px; margin: auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    input[type=file] { margin-bottom: 10px; }
+    button { padding: 8px 16px; font-size: 16px; cursor: pointer; }
+    pre { background: #eee; padding: 10px; border-radius: 4px; white-space: pre-wrap; }
+    video { width: 100%; margin-bottom: 10px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Upload Video for Personality Prediction</h1>
+    <input type="file" id="videoInput" accept="video/*"><br>
+    <video id="videoPreview" controls hidden></video>
+    <button onclick="uploadVideo()">Predict</button>
+    <h3>Result:</h3>
+    <pre id="result">No prediction yet.</pre>
+  </div>
+
+  <script>
+    const videoInput = document.getElementById("videoInput");
+    const videoPreview = document.getElementById("videoPreview");
+
+    // Hiển thị preview khi chọn file
+    videoInput.addEventListener("change", () => {
+      const file = videoInput.files[0];
+      if (file) {
+        const url = URL.createObjectURL(file);
+        videoPreview.src = url;
+        videoPreview.hidden = false;
+      } else {
+        videoPreview.src = "";
+        videoPreview.hidden = true;
+      }
+    });
+
+    async function uploadVideo() {
+      const file = videoInput.files[0];
+      if (!file) {
+        alert("Please choose a video file first!");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const resultEl = document.getElementById("result");
+      resultEl.textContent = "Processing... ⏳";
+
+      try {
+        const response = await fetch("/predict", {
+          method: "POST",
+          body: formData
+        });
+        const data = await response.json();
+        if (data.status === "success") {
+          resultEl.textContent = JSON.stringify(data.scores, null, 2);
+        } else {
+          resultEl.textContent = "Error: " + data.message;
+        }
+      } catch (err) {
+        resultEl.textContent = "Request failed: " + err;
+      }
+    }
+  </script>
+</body>
+</html>
